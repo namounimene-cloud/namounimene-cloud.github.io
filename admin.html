@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#167d83">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest-admin.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>LINEA Admin</title>
+<style>
+:root{--paper:#f6f3ed;--white:#fffefa;--ink:#203234;--muted:#687879;--teal:#167d83;--teal-dark:#105e64;--line:#e4dfd5;--red:#a33b32;--green:#2e7d4f;--orange:#b7791f}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 "DM Sans",Arial,sans-serif;padding-bottom:40px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hidden{display:none!important}
+.topbar{position:sticky;top:0;z-index:10;background:var(--teal);color:#fff;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center}
+.topbar b{font:600 18px Georgia,serif;letter-spacing:.14em}
+.topbar button{background:rgba(255,255,255,.18);border:0;color:#fff;padding:8px 12px;border-radius:8px;font-size:13px}
+.tabs{display:flex;background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:57px;z-index:9}
+.tab{flex:1;padding:13px 8px;background:none;border:0;border-bottom:3px solid transparent;font-weight:700;color:var(--muted)}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal)}
+.badge{display:inline-block;background:var(--red);color:#fff;border-radius:10px;font-size:11px;padding:1px 7px;margin-left:5px}
+.wrap{max-width:720px;margin:auto;padding:16px}
+.login{max-width:380px;margin:60px auto;padding:26px;background:var(--white);border:1px solid var(--line);border-radius:14px}
+.login h1{font:600 26px Georgia,serif;letter-spacing:.14em;color:var(--teal);text-align:center;margin:0 0 4px}
+.login p{text-align:center;color:var(--muted);margin:0 0 20px;font-size:13px}
+label{display:block;font-size:12px;font-weight:700;margin:14px 0 5px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;padding:12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+textarea{min-height:80px;resize:vertical}
+.btn{display:block;width:100%;background:var(--teal);color:#fff;border:0;border-radius:10px;padding:14px;font-weight:700;margin-top:18px}
+.btn:disabled{opacity:.6}
+.btn.outline{background:transparent;color:var(--teal);border:1px solid var(--teal)}
+.btn.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
+.btn.small{display:inline-block;width:auto;padding:9px 14px;margin:0;font-size:13px}
+.err{color:var(--red);font-size:13px;margin-top:12px;display:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.row h2{margin:0;font:600 20px Georgia,serif}
+.card{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.pcard{display:flex;gap:12px;align-items:center}
+.thumb{width:64px;height:64px;border-radius:8px;background:#e7ece7;object-fit:cover;flex:none;display:grid;place-items:center;color:var(--muted);font-size:11px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.pinfo{flex:1;min-width:0}
+.pinfo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinfo small{color:var(--muted)}
+.tag{display:inline-block;font-size:10px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:4px;background:#e9efec;color:var(--teal-dark)}
+.tag.off{background:#f3e3e0;color:var(--red)}
+.tag.low{background:#fbefd5;color:var(--orange)}
+.ohead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ohead b{font-size:16px}
+.ohead small{color:var(--muted)}
+.oline{margin:6px 0;font-size:14px}
+.oitems{background:var(--paper);border-radius:8px;padding:9px 11px;margin:10px 0;font-size:13px}
+.oitems div{display:flex;justify-content:space-between;gap:8px}
+.ototal{display:flex;justify-content:space-between;font-weight:700;margin:8px 0}
+.links{display:flex;gap:8px;margin:10px 0}
+.links a{flex:1;text-align:center;text-decoration:none;border:1px solid var(--teal);color:var(--teal);border-radius:9px;padding:9px;font-size:13px;font-weight:700}
+.st-pending{color:var(--orange)}.st-confirmed,.st-preparing,.st-shipped{color:var(--teal)}.st-delivered{color:var(--green)}.st-cancelled{color:var(--red)}
+.sheet{position:fixed;inset:0;background:var(--paper);z-index:30;overflow:auto;padding-bottom:60px}
+.sheet .topbar{position:sticky}
+.preview{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:8px;display:none}
+.check{display:flex;align-items:center;gap:10px;margin-top:16px}
+.check input{width:auto}
+.check label{margin:0;font-size:14px;font-weight:500}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;z-index:60;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+</style>
+</head>
+<body>
+
+<!-- CONNEXION -->
+<div id="loginView" class="hidden">
+  <div class="login">
+    <h1>LINÉA</h1>
+    <p>Espace administrateur</p>
+    <form id="loginForm">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit" id="loginBtn">SE CONNECTER</button>
+      <div class="err" id="loginErr"></div>
+    </form>
+  </div>
+</div>
+
+<!-- APPLICATION -->
+<div id="appView" class="hidden">
+  <div class="topbar"><b>LINÉA ADMIN</b><button id="logoutBtn">Déconnexion</button></div>
+  <div class="tabs">
+    <button class="tab active" data-tab="products">Produits</button>
+    <button class="tab" data-tab="orders">Commandes <span class="badge hidden" id="pendingBadge">0</span></button>
+  </div>
+  <div class="wrap">
+    <section id="productsTab">
+      <div class="row"><h2>Mes produits</h2><button class="btn small" id="newProduct">+ Nouveau</button></div>
+      <div id="productsList"></div>
+    </section>
+    <section id="ordersTab" class="hidden">
+      <div class="row"><h2>Commandes</h2><button class="btn small outline" id="refreshOrders">Actualiser</button></div>
+      <div id="ordersList"></div>
+    </section>
+  </div>
+</div>
+
+<!-- FORMULAIRE PRODUIT -->
+<div id="productSheet" class="sheet hidden">
+  <div class="topbar"><b id="sheetTitle">NOUVEAU PRODUIT</b><button id="closeSheet">Fermer ✕</button></div>
+  <div class="wrap">
+    <form id="productForm">
+      <label for="pName">Nom du produit *</label>
+      <input id="pName" placeholder="Ex : Panier M" required>
+      <div class="two">
+        <div><label for="pCategory">Catégorie</label>
+          <select id="pCategory"><option value="basket">Panier</option><option value="furniture">Meuble</option></select></div>
+        <div><label for="pSize">Taille</label><input id="pSize" placeholder="S, M, L..."></div>
+      </div>
+      <label for="pDimensions">Dimensions</label>
+      <input id="pDimensions" placeholder="Ex : 30 x 25 x 20 cm">
+      <label for="pDescription">Description</label>
+      <textarea id="pDescription" placeholder="Quelques mots sur le produit"></textarea>
+      <div class="two">
+        <div><label for="pPrice">Prix (DA) *</label><input id="pPrice" type="number" inputmode="decimal" min="0" step="1" required></div>
+        <div><label for="pStock">Stock *</label><input id="pStock" type="number" inputmode="numeric" min="0" step="1" value="1" required></div>
+      </div>
+      <label for="pImage">Photo</label>
+      <input id="pImage" type="file" accept="image/*">
+      <img id="pPreview" class="preview" alt="Aperçu">
+      <div class="check"><input id="pActive" type="checkbox" checked><label for="pActive">Visible sur le site</label></div>
+      <div class="err" id="productErr"></div>
+      <button class="btn" type="submit" id="saveProduct">ENREGISTRER</button>
+      <button class="btn danger hidden" type="button" id="deleteProduct">Supprimer ce produit</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = "https://zhnkcpidwvyjpisnatjt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_w6xLrSh3YrwdDlJ4Ic9GWw__UQH3S7E"; // clé publique, sans danger
+const SESSION_KEY = "linea_admin_session";
+const $ = s => document.querySelector(s);
+const money = n => new Intl.NumberFormat("fr-FR").format(Number(n) || 0) + " DA";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STATUS = {pending:"En attente",confirmed:"Confirmée",preparing:"En préparation",shipped:"Expédiée",delivered:"Livrée",cancelled:"Annulée"};
+
+let session = null;
+let products = [];
+let orders = [];
+let editingId = null;
+let currentImage = null; // data URL ou URL existante
+
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+
+/* ---------- Session ---------- */
+function loadSession(){try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(e){session=null}}
+function saveSession(d){
+  session={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Math.floor(Date.now()/1000)+(d.expires_in||3600)};
+  try{localStorage.setItem(SESSION_KEY,JSON.stringify(session))}catch(e){}
+}
+function clearSession(){session=null;try{localStorage.removeItem(SESSION_KEY)}catch(e){}}
+function niceError(m){
+  m=String(m||"");
+  if(/invalid login/i.test(m))return "E-mail ou mot de passe incorrect.";
+  if(/email not confirmed/i.test(m))return "Cet e-mail n'est pas encore confirmé.";
+  if(/rate limit|too many/i.test(m))return "Trop de tentatives. Attendez un peu puis réessayez.";
+  return m||"Une erreur est survenue.";
+}
+async function login(email,password){
+  const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(niceError(d.msg||d.error_description||d.message));
+  saveSession(d);
+}
+async function refreshSession(){
+  if(!session||!session.refresh_token)throw new Error("Session expirée");
+  const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:session.refresh_token})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){clearSession();throw new Error("Session expirée")}
+  saveSession(d);
+}
+async function api(path,opts={}){
+  if(!session)throw new Error("Non connecté");
+  if(session.expires_at-60<Date.now()/1000)await refreshSession();
+  const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"};
+  if(opts.method&&opts.method!=="GET")headers.Prefer="return=representation";
+  const r=await fetch(SUPABASE_URL+"/rest/v1/"+path,{method:opts.method||"GET",headers,body:opts.body?JSON.stringify(opts.body):undefined});
+  const text=await r.text();
+  let data=null;try{data=text?JSON.parse(text):null}catch(e){}
+  if(r.status===401){clearSession();showLogin();throw new Error("Session expirée, reconnectez-vous.")}
+  if(!r.ok)throw new Error((data&&data.message)||"Erreur "+r.status);
+  return data;
+}
+
+/* ---------- Affichage ---------- */
+function showLogin(){$("#appView").classList.add("hidden");$("#productSheet").classList.add("hidden");$("#loginView").classList.remove("hidden")}
+async function showApp(){
+  // Vérifie que le compte est bien administrateur
+  const me=await api("admin_users?select=user_id");
+  if(!me||!me.length){clearSession();showLogin();const e=$("#loginErr");e.textContent="Ce compte n'est pas administrateur.";e.style.display="block";return}
+  $("#loginView").classList.add("hidden");$("#appView").classList.remove("hidden");
+  await Promise.all([loadProducts(),loadOrders()]);
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
+  $("#productsTab").classList.toggle("hidden",b.dataset.tab!=="products");
+  $("#ordersTab").classList.toggle("hidden",b.dataset.tab!=="orders");
+}));
+
+/* ---------- Connexion ---------- */
+$("#loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const err=$("#loginErr"),btn=$("#loginBtn");err.style.display="none";btn.disabled=true;btn.textContent="CONNEXION…";
+  try{await login($("#email").value.trim(),$("#password").value);await showApp();$("#password").value=""}
+  catch(ex){err.textContent=ex.message;err.style.display="block"}
+  finally{btn.disabled=false;btn.textContent="SE CONNECTER"}
+});
+$("#logoutBtn").addEventListener("click",()=>{clearSession();showLogin()});
+
+/* ---------- Produits ---------- */
+async function loadProducts(){
+  try{products=await api("products?select=*&order=created_at.desc");renderProducts()}
+  catch(ex){$("#productsList").innerHTML='<div class="empty">'+esc(ex.message)+'</div>'}
+}
+function renderProducts(){
+  const el=$("#productsList");
+  if(!products.length){el.innerHTML='<div class="empty">Aucun produit pour l\'instant.<br>Appuyez sur « + Nouveau » pour ajouter le premier.</div>';return}
+  el.innerHTML=products.map(p=>{
+    const img=p.image_url?`<img src="${esc(p.image_url)}" alt="">`:"Photo";
+    const tags=(p.is_active?"":'<span class="tag off">Masqué</span>')+(p.stock<=0?'<span class="tag off">Épuisé</span>':(p.stock<=2?'<span class="tag low">Stock bas</span>':""));
+    return `<div class="card pcard"><div class="thumb">${img}</div><div class="pinfo"><b>${esc(p.name)}</b><small>${money(p.price)} · stock : ${p.stock}</small><div>${tags}</div></div><button class="btn small outline" data-edit="${esc(p.id)}">Modifier</button></div>`;
+  }).join("");
+}
+$("#productsList").addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b)openProduct(b.dataset.edit)});
+$("#newProduct").addEventListener("click",()=>openProduct(null));
+$("#closeSheet").addEventListener("click",()=>$("#productSheet").classList.add("hidden"));
+
+function openProduct(id){
+  editingId=id;
+  const p=id?products.find(x=>x.id===id):null;
+  $("#sheetTitle").textContent=p?"MODIFIER":"NOUVEAU PRODUIT";
+  $("#pName").value=p?p.name:"";
+  $("#pCategory").value=p?p.category:"basket";
+  $("#pSize").value=p?(p.size||""):"";
+  $("#pDimensions").value=p?(p.dimensions||""):"";
+  $("#pDescription").value=p?(p.description||""):"";
+  $("#pPrice").value=p?p.price:"";
+  $("#pStock").value=p?p.stock:1;
+  $("#pActive").checked=p?p.is_active:true;
+  $("#pImage").value="";
+  currentImage=p?(p.image_url||null):null;
+  const pv=$("#pPreview");
+  if(currentImage){pv.src=currentImage;pv.style.display="block"}else{pv.removeAttribute("src");pv.style.display="none"}
+  $("#productErr").style.display="none";
+  $("#deleteProduct").classList.toggle("hidden",!p);
+  $("#productSheet").classList.remove("hidden");
+  $("#productSheet").scrollTop=0;
+}
+
+// Réduit la photo (max 800 px) pour qu'elle reste légère
+function resizeImage(file,max=800,quality=0.78){
+  return new Promise((resolve,reject)=>{
+    const fr=new FileReader();
+    fr.onerror=()=>reject(new Error("Lecture de la photo impossible"));
+    fr.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error("Photo non reconnue"));
+      img.onload=()=>{
+        const k=Math.min(1,max/Math.max(img.width,img.height));
+        const c=document.createElement("canvas");
+        c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        resolve(c.toDataURL("image/jpeg",quality));
+      };
+      img.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+$("#pImage").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{currentImage=await resizeImage(f);const pv=$("#pPreview");pv.src=currentImage;pv.style.display="block"}
+  catch(ex){toast(ex.message)}
+});
+
+function slugify(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"produit"}
+
+$("#productForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const err=$("#productErr"),btn=$("#saveProduct");err.style.display="none";
+  const name=$("#pName").value.trim();
+  const price=Number($("#pPrice").value);
+  const stock=parseInt($("#pStock").value,10);
+  if(!name){err.textContent="Le nom est obligatoire.";err.style.display="block";return}
+  if(!(price>=0)||$("#pPrice").value===""){err.textContent="Indiquez un prix valide.";err.style.display="block";return}
+  if(!(stock>=0)){err.textContent="Indiquez un stock valide (0 ou plus).";err.style.display="block";return}
+  const body={
+    name,category:$("#pCategory").value,
+    size:$("#pSize").value.trim()||null,
+    dimensions:$("#pDimensions").value.trim()||null,
+    description:$("#pDescription").value.trim()||null,
+    price,stock,image_url:currentImage||null,
+    is_active:$("#pActive").checked,
+    updated_at:new Date().toISOString()
+  };
+  btn.disabled=true;btn.textContent="ENREGISTREMENT…";
+  try{
+    if(editingId){await api("products?id=eq."+encodeURIComponent(editingId),{method:"PATCH",body})}
+    else{body.slug=slugify(name)+"-"+Math.random().toString(36).slice(2,6);await api("products",{method:"POST",body})}
+    $("#productSheet").classList.add("hidden");
+    toast("Produit enregistré ✓");
+    await loadProducts();
+  }catch(ex){err.textContent=ex.message;err.style.display="block"}
+  finally{btn.disabled=false;btn.textContent="ENREGISTRER"}
+});
+$("#deleteProduct").addEventListener("click",async()=>{
+  if(!editingId)return;
+  if(!confirm("Supprimer définitivement ce produit ? (Pour juste le cacher, décochez « Visible sur le site ».)"))return;
+  try{await api("products?id=eq."+encodeURIComponent(editingId),{method:"DELETE"});$("#productSheet").classList.add("hidden");toast("Produit supprimé");await loadProducts()}
+  catch(ex){const err=$("#productErr");err.textContent=ex.message;err.style.display="block"}
+});
+
+/* ---------- Commandes ---------- */
+async function loadOrders(){
+  try{
+    orders=await api("orders?select=*,order_items(product_name,quantity,unit_price,line_total)&order=created_at.desc&limit=100");
+    renderOrders();
+  }catch(ex){$("#ordersList").innerHTML='<div class="empty">'+esc(ex.message)+'</div>'}
+}
+function waNumber(phone){
+  let d=String(phone||"").replace(/\D/g,"");
+  if(d.startsWith("00"))d=d.slice(2);
+  else if(d.startsWith("0"))d="213"+d.slice(1);
+  return d;
+}
+function renderOrders(){
+  const el=$("#ordersList");
+  const pending=orders.filter(o=>o.status==="pending").length;
+  const bd=$("#pendingBadge");bd.textContent=pending;bd.classList.toggle("hidden",!pending);
+  if(!orders.length){el.innerHTML='<div class="empty">Aucune commande pour l\'instant.</div>';return}
+  el.innerHTML=orders.map(o=>{
+    const d=new Date(o.created_at).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+    const items=(o.order_items||[]).map(i=>`<div><span>${i.quantity} × ${esc(i.product_name)}</span><span>${money(i.line_total)}</span></div>`).join("");
+    const opts=Object.keys(STATUS).map(k=>`<option value="${k}"${k===o.status?" selected":""}>${STATUS[k]}</option>`).join("");
+    return `<div class="card">
+      <div class="ohead"><b>Commande n° ${o.order_number}</b><small>${d}</small></div>
+      <div class="oline"><b>${esc(o.customer_name)}</b> · ${esc(o.phone)}</div>
+      <div class="oline">${esc(o.wilaya)}, ${esc(o.commune)}${o.address?" — "+esc(o.address):""}</div>
+      ${o.note?`<div class="oline"><i>« ${esc(o.note)} »</i></div>`:""}
+      <div class="oitems">${items||"<div>—</div>"}</div>
+      <div class="ototal"><span>Total produits</span><span>${money(o.total)}</span></div>
+      <div class="links"><a href="tel:${esc(o.phone.replace(/\s/g,""))}">Appeler</a><a href="https://wa.me/${waNumber(o.phone)}" target="_blank" rel="noopener">WhatsApp</a></div>
+      <label>Statut : <span class="st-${o.status}">${STATUS[o.status]||o.status}</span></label>
+      <select data-order="${esc(o.id)}">${opts}</select>
+    </div>`;
+  }).join("");
+}
+$("#ordersList").addEventListener("change",async e=>{
+  const s=e.target.closest("[data-order]");if(!s)return;
+  try{
+    await api("orders?id=eq."+encodeURIComponent(s.dataset.order),{method:"PATCH",body:{status:s.value}});
+    toast("Statut mis à jour ✓");
+    await loadOrders();
+  }catch(ex){toast(ex.message);await loadOrders()}
+});
+$("#refreshOrders").addEventListener("click",async()=>{await loadOrders();toast("Commandes actualisées")});
+
+/* ---------- Démarrage ---------- */
+(async function init(){
+  loadSession();
+  if(session){try{await showApp();return}catch(ex){clearSession()}}
+  showLogin();
+})();
+</script>
+</body>
+</html>
